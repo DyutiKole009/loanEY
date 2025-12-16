@@ -1,5 +1,34 @@
-venv/
+# Python
 __pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables)
 .env
-outputs/*.csv
-uploads/
+.env.*
+
+# Logs
+*.log
+
+# OS specific
+Thumbs.db
+desktop.ini
+
+
+# VS Code
+.vscode/
+
+
+# Test / temporary files
+test_*.py
+*.tmp
+
+# Build / cache
+build/
+dist/
+*.egg-info/

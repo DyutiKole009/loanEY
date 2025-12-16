@@ -1,0 +1,7 @@
+{
+  "CUST001": {
+    "existing_customer": true,
+    "kyc_status": "complete",
+    "risk_flag": false
+  }
+}

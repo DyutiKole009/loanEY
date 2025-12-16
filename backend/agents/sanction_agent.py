@@ -1,40 +1,33 @@
-# agents/sanction_agent.py
-from .base_agent import BaseAgent
-
+from agents.base_agent import BaseAgent
+from config.rules import BASE_INTEREST_RATE
+from config.constants import APPROVED, REJECTED
+from utils.prompt_loader import load_prompt
 
 class SanctionAgent(BaseAgent):
     def __init__(self):
-        super().__init__(
-            name="Sanction Agent",
-            model="gemini-flash-latest",
-            system_prompt="""
-You are a Sanction Letter Generator for a bank.
+        super().__init__("Sanction Agent")
+        self.prompt = load_prompt("sanction_prompt")
 
-You receive:
-- Customer details (name, city)
-- Final approved loan amount
-- Interest rate
-- Tenure in months
-- Approx EMI
-- Risk / underwriting remarks
+    def process(self, payload):
+        if not payload.get("eligible", True):
+            return {
+                "status": REJECTED,
+                "approved_amount": 0,
+                "interest_rate": 0,
+                "emi": 0,
+                "reasons": ["Underwriting failed"]
+            }
 
-You must generate a clean sanction summary that can be shown to the user or converted to a PDF.
+        amount = payload["loan_amount"]
+        tenure = payload["tenure_months"]
+        interest = BASE_INTEREST_RATE
 
-Return ONLY this JSON structure:
+        emi = int((amount * (1 + interest / 100)) / tenure)
 
-{
-  "status": "APPROVED" | "REJECTED",
-  "approved_amount": 0,
-  "interest_rate": 0.0,
-  "tenure_months": 0,
-  "emi": 0.0,
-  "sanction_text": "short friendly sanction letter text, 3-6 lines max"
-}
-
-If underwriting decision or verification suggests rejection,
-set status = "REJECTED" and approved_amount = 0, and explain clearly in sanction_text.
-"""
-        )
-
-    def run(self, payload: dict) -> dict:
-        return super().run(payload)
+        return {
+            "status": APPROVED,
+            "approved_amount": amount,
+            "interest_rate": interest,
+            "emi": emi,
+            "reasons": []
+        }
