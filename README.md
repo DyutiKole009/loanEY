@@ -1,6 +1,6 @@
 # loanEY – Agentic AI Loan Processing Backend
 
-An **agentic AI backend** for automated loan processing, built with **Python and FastAPI**, using **Google Gemini** for prompt-driven reasoning.  
+An **agentic AI backend** for automated loan processing, built with **Python and FastAPI**, using **Groq with LLaMA 3.1** for prompt-driven reasoning.  
 The system follows a **multi-agent architecture** with mocked enterprise integrations for safe, offline evaluation.
 
 ---
@@ -16,7 +16,7 @@ It focuses on **agent orchestration**, **hybrid AI + rule execution**, and **aud
 
 - End-to-end loan processing pipeline  
 - Multi-agent orchestration (Sales → Verification → Underwriting → Negotiation → Sanction)  
-- Prompt-governed reasoning using **Google Gemini (Flash)**  
+- Prompt-governed reasoning using **Groq with LLaMA 3.1**  
 - Explainable approval and rejection decisions  
 - Safe fallback to deterministic rule-based logic  
 - API-first, backend-only design  
@@ -41,7 +41,7 @@ It focuses on **agent orchestration**, **hybrid AI + rule execution**, and **aud
 
 ## AI Execution Modes
 
-- **Gemini Mode** – Prompt-based AI reasoning (applied in the code) 
+- **Groq Mode** – Prompt-based AI reasoning (applied in the code) 
 - **Mock Mode** – Rule-based execution for safe demos  
 
 ---
