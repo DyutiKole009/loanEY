@@ -1,41 +1,46 @@
 import json
-import re
 import os
-import google.generativeai as genai
+import re
+from groq import Groq
 from dotenv import load_dotenv
 
 load_dotenv()
 
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-def call_gemini(prompt: str, payload: dict) -> dict:
-    """
-    Executes Gemini with strict JSON output enforcement
-    """
-    model = genai.GenerativeModel("gemini-flash-latest")
-
-    response = model.generate_content(
-        f"""
-{prompt}
-
-INPUT DATA (JSON):
-{json.dumps(payload, indent=2)}
-
-STRICT INSTRUCTIONS:
-- Return ONLY valid JSON
-- No explanations
-- No markdown
-"""
+def call_groq(prompt, payload):
+    response = client.chat.completions.create(
+        model="llama-3.1-8b-instant",
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    prompt
+                    + "\n\nIMPORTANT: Respond with ONLY valid JSON. "
+                      "No explanation, no markdown, no extra text."
+                )
+            },
+            {
+                "role": "user",
+                "content": json.dumps(payload)
+            }
+        ],
+        temperature=0
     )
 
-    raw_text = response.text.strip()
+    content = response.choices[0].message.content
 
-    # 🔒 Extract JSON safely
-    match = re.search(r"\{.*\}", raw_text, re.DOTALL)
-    if not match:
-        raise ValueError("Gemini did not return valid JSON")
+    if not content:
+        raise ValueError("Groq returned empty response")
 
+    # 🔐 Safe JSON extraction
     try:
-        return json.loads(match.group())
+        return json.loads(content)
     except json.JSONDecodeError:
-        raise ValueError("Invalid JSON returned by Gemini")
+        match = re.search(r"\{.*\}", content, re.DOTALL)
+        if match:
+            return json.loads(match.group())
+
+        raise ValueError(
+            f"Groq returned invalid JSON:\n{content}"
+        )

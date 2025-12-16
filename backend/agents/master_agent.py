@@ -8,18 +8,35 @@ from config.constants import NEGOTIATION_REQUIRED
 class MasterAgent:
     def start(self, payload):
         sales = SalesAgent().run(payload)
-        verification = VerificationAgent().run(sales)
+        sales_out = sales.get("output", {})
 
-        if verification["overall_verdict"] == "rejected":
+        verification = VerificationAgent().run(sales_out)
+        verification_out = verification.get("output", {})
+
+        if verification_out.get("overall_verdict") == "rejected":
             return verification
 
-        underwriting = UnderwritingAgent().run({**sales, **verification})
+        underwriting = UnderwritingAgent().run({
+            **sales_out,
+            **verification_out
+        })
+        underwriting_out = underwriting.get("output", {})
 
-        negotiation = NegotiationAgent().run({**sales, **verification, **underwriting})
-        if negotiation.get("negotiation_required"):
+        negotiation = NegotiationAgent().run({
+            **sales_out,
+            **verification_out,
+            **underwriting_out
+        })
+        negotiation_out = negotiation.get("output", {})
+
+        if negotiation_out.get("negotiation_required"):
             return {
                 "status": NEGOTIATION_REQUIRED,
-                **negotiation
+                **negotiation_out
             }
 
-        return SanctionAgent().run({**sales, **verification, **underwriting})
+        return SanctionAgent().run({
+            **sales_out,
+            **verification_out,
+            **underwriting_out
+        })
