@@ -1,0 +1,16 @@
+INCOME TAX DEPARTMENT
+GOVERNMENT OF INDIA
+Permanent Account Number: ABCDE1234F
+Name: Rahul Sharma
+DOB: 12/04/1995
+
+KYC DOCUMENT VERIFIED
+Address: Bangalore, Karnataka
+
+INCOME PROOF
+Employer: Infosys
+Monthly Income: INR 70000
+
+BANK STATEMENT SUMMARY
+Average Balance: INR 120000
+Salary Credits: YES
